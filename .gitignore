@@ -1,0 +1,31 @@
+# ------------------------------------
+# 1. DEPENDENCIES (Too large to upload)
+# ------------------------------------
+**/node_modules
+
+# ------------------------------------
+# 2. SECRETS (NEVER upload these!)
+# ------------------------------------
+.env
+**/.env
+
+# ------------------------------------
+# 3. LOCAL DATA & UPLOADS
+# ------------------------------------
+# Ignore the folder where encrypted files are stored locally
+backend/uploads
+**/uploads
+
+# ------------------------------------
+# 4. LOGS & SYSTEM FILES
+# ------------------------------------
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# ------------------------------------
+# 5. IDE SETTINGS (Optional)
+# ------------------------------------
+.vscode/
+.idea/
