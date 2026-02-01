@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure Signup | RBAC System</title>
+  
+  <style>
+    /* =========================================
+       THEME STYLES
+       ========================================= */
+    :root {
+      --primary: #4f46e5;
+      --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --glass-bg: rgba(255, 255, 255, 0.95);
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--bg-gradient);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+    }
+
+    .container {
+      background: var(--glass-bg);
+      padding: 2.5rem;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+    }
+
+    h2 { margin-top: 0; color: #1f2937; }
+    p { color: #6b7280; font-size: 0.9rem; margin-bottom: 1.5rem; }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      box-sizing: border-box; /* Fix padding issues */
+    }
+
+    /* OTP & MFA Inputs */
+    .code-input {
+      font-size: 1.5rem;
+      text-align: center;
+      letter-spacing: 5px;
+      font-family: monospace;
+      font-weight: bold;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:hover { background-color: #4338ca; }
+    button:disabled { background-color: #9ca3af; cursor: not-allowed; }
+
+    /* Hidden Sections */
+    .step-section { display: none; animation: fadeIn 0.4s ease; }
+    #step1 { display: block; } /* Show Step 1 by default */
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .qr-box {
+      background: #f9fafb;
+      border: 2px dashed #e5e7eb;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 15px 0;
+      display: flex;
+      justify-content: center;
+    }
+    .qr-img { width: 180px; height: 180px; display: block; }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    
+    <div id="step1" class="step-section">
+      <h2>Create Account</h2>
+      <p>Step 1 of 3: Enter your details</p>
+
+      <input type="text" id="username" placeholder="Username" />
+      <input type="email" id="email" placeholder="Email Address" />
+      <input type="password" id="password" placeholder="Password (Min 8 chars)" />
+      
+      <select id="role">
+        <option value="Citizen">Citizen</option>
+        <option value="Registrar">Registrar</option>
+        <option value="Admin">Admin</option>
+      </select>
+
+      <button id="btnSignup" onclick="handleSignup()">Next: Verify Email →</button>
+      <p style="margin-top:15px"><a href="login.html" style="color:var(--primary); text-decoration:none">Already have an account?</a></p>
+    </div>
+
+    <div id="step2" class="step-section">
+      
+      <h2>Verify Email</h2>
+      <p>Step 2 of 3: Enter the 6-digit code sent to your email (or console).</p>
+
+      <input type="text" id="emailOtp" class="code-input" maxlength="6" placeholder="000000" />
+      
+      <button id="btnVerifyEmail" onclick="handleVerifyEmail()">Next: Setup MFA →</button>
+    </div>
+
+    <div id="step3" class="step-section">
+      <h2>Secure Your Account</h2>
+      <p>Step 3 of 3: Scan this QR Code with Google Authenticator.</p>
+
+      <div class="qr-box">
+        <img id="qrCodeImg" class="qr-img" alt="Generating QR..." />
+      </div>
+
+      <input type="text" id="mfaOtp" class="code-input" maxlength="6" placeholder="000000" />
+      
+      <button id="btnSetupMfa" onclick="handleSetupMfa()">Finish & Login</button>
+    </div>
+
+  </div>
+
+  <script>
+    const API = "http://localhost:5000";
+    let globalEmail = "";
+    let globalUserId = "";
+
+    /* ----------------------------------
+       LOGIC: STEP 1 (SIGNUP)
+       ---------------------------------- */
+    async function handleSignup() {
+      const username = document.getElementById("username").value;
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const role = document.getElementById("role").value;
+      const btn = document.getElementById("btnSignup");
+
+      if(!username || !email || !password) return alert("All fields required");
+
+      btn.disabled = true;
+      btn.textContent = "Sending OTP...";
+
+      try {
+        const res = await fetch(`${API}/auth/signup`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, email, password, role })
+        });
+        const data = await res.json();
+
+        if(res.ok) {
+          globalEmail = email;
+          // Switch to Step 2
+          document.getElementById("step1").style.display = "none";
+          document.getElementById("step2").style.display = "block";
+        } else {
+          alert(data.message);
+          btn.disabled = false;
+          btn.textContent = "Next: Verify Email →";
+        }
+      } catch(e) { console.error(e); alert("Server Error"); }
+    }
+
+    /* ----------------------------------
+       LOGIC: STEP 2 (VERIFY EMAIL)
+       ---------------------------------- */
+    async function handleVerifyEmail() {
+      const otp = document.getElementById("emailOtp").value;
+      const btn = document.getElementById("btnVerifyEmail");
+
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+
+      try {
+        const res = await fetch(`${API}/auth/verify-email`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: globalEmail, otp })
+        });
+        const data = await res.json();
+
+        if(res.ok) {
+          // Store ID for Step 3
+          globalUserId = data.userId; 
+          
+          // Trigger MFA Generation immediately
+          await loadMfaQrCode();
+
+          // Switch to Step 3
+          document.getElementById("step2").style.display = "none";
+          document.getElementById("step3").style.display = "block";
+        } else {
+          alert(data.message);
+          btn.disabled = false;
+          btn.textContent = "Next: Setup MFA →";
+        }
+      } catch(e) { console.error(e); alert("Verification Failed"); }
+    }
+
+    /* ----------------------------------
+       LOGIC: LOAD QR CODE (Internal)
+       ---------------------------------- */
+    async function loadMfaQrCode() {
+      try {
+        const res = await fetch(`${API}/mfa/setup`, {
+          method: "POST",
+          headers: { "userid": globalUserId } // Passed in Header
+        });
+        const data = await res.json();
+        
+        if(res.ok) {
+          document.getElementById("qrCodeImg").src = data.qrCode;
+        }
+      } catch(e) { console.error("QR Load Failed", e); }
+    }
+
+    /* ----------------------------------
+       LOGIC: STEP 3 (VERIFY MFA)
+       ---------------------------------- */
+    async function handleSetupMfa() {
+      const token = document.getElementById("mfaOtp").value;
+      const btn = document.getElementById("btnSetupMfa");
+
+      btn.disabled = true;
+      btn.textContent = "Finalizing...";
+
+      try {
+        const res = await fetch(`${API}/mfa/verify-setup`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "userid": globalUserId },
+          body: JSON.stringify({ token })
+        });
+
+        if(res.ok) {
+          alert("✅ Account Secure! Redirecting to Login...");
+          window.location.href = "login.html";
+        } else {
+          alert("❌ Invalid Code. Try again.");
+          btn.disabled = false;
+          btn.textContent = "Finish & Login";
+        }
+      } catch(e) { console.error(e); }
+    }
+  </script>
+
+</body>
+</html>
