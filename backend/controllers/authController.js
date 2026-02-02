@@ -1,4 +1,10 @@
 const User = require("../models/User");
-exports.registerPlaceholder = async (req, res) => {
-  res.json({ message: "Registration handler ready" });
+const bcrypt = require("bcryptjs");
+exports.login = async (req, res) => {
+  const { username, password } = req.body;
+  const user = await User.findOne({ username }).select("+password");
+  if (!user) return res.status(401).json({ message: "Invalid credentials" });
+  const match = await bcrypt.compare(password, user.password);
+  if (!match) return res.status(401).json({ message: "Invalid credentials" });
+  res.json({ userId: user._id, message: "Logged in" });
 };
