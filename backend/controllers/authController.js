@@ -3,6 +3,9 @@ const bcrypt = require("bcryptjs");
 exports.login = async (req, res) => {
   try {
     const { username, password } = req.body;
+    if (!username || !password) {
+      return res.status(400).json({ message: "Missing credentials" });
+    }
     const user = await User.findOne({ username }).select("+password");
     if (!user) return res.status(401).json({ message: "Invalid credentials" });
     const match = await bcrypt.compare(password, user.password);
