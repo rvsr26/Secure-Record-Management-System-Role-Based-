@@ -1,3 +1,5 @@
+const speakeasy = require("speakeasy");
 exports.setupMfa = async (req, res) => {
-  res.json({ message: "MFA setup scaffold" });
+  const secret = speakeasy.generateSecret({ name: "SecureRecordSystem" });
+  res.json({ secret: secret.base32 });
 };
