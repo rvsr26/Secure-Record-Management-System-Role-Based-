@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Setup MFA | Secure System</title>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1f2937;
+    }
+    .card {
+      background: white;
+      padding: 2.5rem;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+    }
+    .qr-img {
+      width: 200px;
+      height: 200px;
+      border: 4px solid #f3f4f6;
+      border-radius: 8px;
+      margin: 1.5rem 0;
+    }
+    input {
+      width: 80%;
+      padding: 10px;
+      font-size: 1.2rem;
+      text-align: center;
+      letter-spacing: 5px;
+      margin-bottom: 15px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+    }
+    button {
+      background: #4f46e5;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      width: 100%;
+    }
+    button:hover { background: #4338ca; }
+    .secret { font-family: monospace; background: #f3f4f6; padding: 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>🛡️ Protect Your Account</h2>
+    <p>Scan this QR code with <b>Google Authenticator</b>.</p>
+    
+    
+
+    <div id="loading">Generating Key...</div>
+    <img id="qrCode" class="qr-img" style="display:none" />
+    
+    <p style="font-size: 0.9rem; color: #6b7280;">Secret: <span id="secretKey" class="secret">...</span></p>
+
+    <input type="text" id="token" placeholder="123456" maxlength="6" />
+    <button onclick="verifySetup()">Verify & Enable MFA</button>
+  </div>
+
+  <script>
+    const API = "http://localhost:5000";
+    const userId = localStorage.getItem("userId");
+
+    // 1. Load QR Code on Page Load
+    window.onload = async () => {
+      if(!userId) window.location.href = "login.html";
+
+      try {
+        const res = await fetch(`${API}/mfa/setup`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "userid": userId }
+        });
+        const data = await res.json();
+        
+        if(res.ok) {
+          document.getElementById("loading").style.display = "none";
+          document.getElementById("qrCode").src = data.qrCode;
+          document.getElementById("qrCode").style.display = "inline-block";
+          document.getElementById("secretKey").innerText = data.secret;
+        } else {
+          alert("Error: " + data.message);
+        }
+      } catch(e) { console.error(e); }
+    };
+
+    // 2. Verify and Enable
+    async function verifySetup() {
+      const token = document.getElementById("token").value;
+      
+      const res = await fetch(`${API}/mfa/verify-setup`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "userid": userId },
+        body: JSON.stringify({ token })
+      });
+
+      const data = await res.json();
+      
+      if (res.ok) {
+        alert("✅ MFA Enabled! Please login again.");
+        window.location.href = "login.html";
+      } else {
+        alert("❌ Invalid Code. Try again.");
+      }
+    }
+  </script>
+</body>
+</html>
