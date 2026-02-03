@@ -1,5 +1,7 @@
 const speakeasy = require("speakeasy");
+const qrcode = require("qrcode");
 exports.setupMfa = async (req, res) => {
   const secret = speakeasy.generateSecret({ name: "SecureRecordSystem" });
-  res.json({ secret: secret.base32 });
+  const qrCodeUrl = await qrcode.toDataURL(secret.otpauth_url);
+  res.json({ secret: secret.base32, qrCodeUrl });
 };
