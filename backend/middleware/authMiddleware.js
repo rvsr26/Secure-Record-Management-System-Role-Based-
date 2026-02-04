@@ -4,6 +4,7 @@ module.exports = (req, res, next) => {
   if (!token) return res.status(401).json({ message: "No token provided" });
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET || "secret");
+    if (decoded.mfaRequired) return res.status(403).json({ message: "MFA required" });
     req.user = decoded;
     next();
   } catch (err) {
