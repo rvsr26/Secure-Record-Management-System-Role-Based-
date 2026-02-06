@@ -1,6 +1,537 @@
-<!-- Added requests modal markup -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="...
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Citizen Dashboard | Secure System</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================
+       THEME VARIABLES
+    ========================= */
+    :root {
+      --bg-dark: #0f172a;
+      --card-bg: rgba(30, 41, 59, 0.75); /* Slightly less transparent for readability */
+      --card-border: rgba(255, 255, 255, 0.1);
+      --primary: #8b5cf6; 
+      --primary-hover: #7c3aed;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+    body {
+      background: radial-gradient(circle at top left, #312e81, #0f172a, #020617);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    /* =========================
+       NAVBAR
+    ========================= */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 2rem;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      font-size: 1.4rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #a78bfa, #2dd4bf);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .user-pill {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      border: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* =========================
+       LAYOUT
+    ========================= */
+    .container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    /* =========================
+       CARDS & PANELS
+    ========================= */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(10px);
+      margin-bottom: 1.5rem;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 1.2rem;
+      color: #e2e8f0;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* =========================
+       FORMS & INPUTS
+    ========================= */
+    label { font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 6px; }
+    
+    input, textarea, select {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      margin-bottom: 15px;
+    }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); }
+    
+    select option { background-color: var(--bg-dark); }
+
+    /* =========================
+       BUTTONS
+    ========================= */
+    .btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .btn-primary { background: var(--primary); color: white; width: 100%; }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+
+    .btn-outline { background: transparent; border: 1px solid var(--card-border); color: var(--text-muted); }
+    .btn-outline:hover { border-color: var(--text-main); color: var(--text-main); }
+
+    /* =========================
+       TABLES
+    ========================= */
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    
+    th { text-align: left; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; padding: 10px; border-bottom: 1px solid var(--card-border); }
+    td { padding: 14px 10px; border-bottom: 1px solid rgba(255,255,255,0.03); font-size: 0.9rem; }
+    
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .status-verified { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .status-approved { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .status-pending { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .status-rejected { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+
+    /* =========================
+       STATS WIDGET
+    ========================= */
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 1.5rem;
+    }
+    .stat-box {
+      background: rgba(255,255,255,0.03);
+      padding: 15px;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid var(--card-border);
+    }
+    .stat-num { font-size: 1.5rem; font-weight: 700; display: block; }
+    .stat-label { font-size: 0.75rem; color: var(--text-muted); }
+
+    /* =========================
+       TOAST
+    ========================= */
+    #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 1000; }
+    .toast {
+      background: rgba(15, 23, 42, 0.95); border: 1px solid var(--card-border); color: white;
+      padding: 12px 20px; margin-top: 10px; border-radius: 8px;
+      display: flex; align-items: center; gap: 10px;
+      animation: slideIn 0.3s ease-out;
+    }
+    .toast.success { border-left: 4px solid var(--success); }
+    .toast.error { border-left: 4px solid var(--danger); }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+  </style>
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <div class="brand">CitizenPortal</div>
+    <div class="user-pill">
+      <span id="navUsername">Loading...</span>
+      <button onclick="logout()" style="background:none; border:none; color:var(--danger); cursor:pointer; font-weight:600; margin-left:10px;">
+        Logout
+      </button>
+    </div>
+  </nav>
+
+  <div class="container">
+    
+    <aside>
+      
+      <div class="card">
+        <h2>My Profile</h2>
+        
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-num" id="recordCount">0</span>
+            <span class="stat-label">Records</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" style="color:var(--success)">Verified</span>
+            <span class="stat-label">Identity</span>
+          </div>
+        </div>
+
+        <div style="margin-bottom:15px;">
+           <label>Username</label>
+           <input id="usernameInput" type="text" disabled />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📝 Apply for Record</h2>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:15px;">
+          The generated certificate will be <b>encrypted</b> and password protected with your <b>Username + DOB</b>.
+        </p>
+
+        <form onsubmit="event.preventDefault(); submitDetailedRequest();">
+          
+          <label>Record Type</label>
+          <select id="reqType">
+            <option value="Birth Certificate">Birth Certificate</option>
+            <option value="Land Deed">Land Deed</option>
+            <option value="Medical Record">Medical Record</option>
+            <option value="Educational Certificate">Educational Certificate</option>
+          </select>
+
+          <label>Application Mode</label>
+          <select id="reqMode">
+            <option value="New">New Application</option>
+            <option value="Update">Correction / Update</option>
+          </select>
+
+          <label>Full Name on Record</label>
+          <input type="text" id="reqName" placeholder="e.g. John Doe" required>
+
+          <label>Date of Birth (Required for Password)</label>
+          <input type="date" id="reqDob" required>
+
+          <label>Additional Details</label>
+          <textarea id="reqDetails" rows="2" placeholder="Any specific details..."></textarea>
+
+          <button class="btn btn-primary" style="margin-top:10px;">Submit Application</button>
+        </form>
+      </div>
+
+    </aside>
+
+    <main>
+      
+      <div class="card">
+        <h2>
+          <span>⏳ Application Status</span>
+          <button class="btn btn-outline" style="font-size:0.75rem; padding:6px 12px;" onclick="loadRequests()">Refresh</button>
+        </h2>
+        <div style="overflow-x:auto;">
+          <table id="requestsTable">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Requested On</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="3" style="text-align:center; padding:20px; color:gray">No active applications.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>📂 My Digital Records</span>
+          <button class="btn btn-outline" style="font-size:0.75rem; padding:6px 12px;" onclick="loadRecords()">Refresh</button>
+        </h2>
+        <div style="overflow-x:auto;">
+          <table id="recordsTable">
+            <thead>
+              <tr>
+                <th>Record Name</th>
+                <th>Date Issued</th>
+                <th style="text-align:right;">Secure Download</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="3" style="text-align:center; padding:20px; color:gray">No records found.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="border-left: 4px solid var(--primary);">
+        <h2>🔐 Security Audit</h2>
+        <p style="font-size:0.9rem; color:var(--text-muted); line-height:1.6;">
+          Your account is protected by <b>Role-Based Access Control (RBAC)</b>. 
+          <br>
+          <span style="color:var(--success)">✅ AES-256 Encryption</span> | 
+          <span style="color:var(--success)">✅ Digital Hashing</span>
+        </p>
+      </div>
+
+    </main>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script>
+    const API = "http://localhost:5000";
+    const userId = localStorage.getItem("userId");
+
+    // Initialization
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!userId) {
+        window.location.href = "../login.html";
+      } else {
+        loadProfile();
+        loadRequests(); // New: Load pending apps
+        loadRecords();  // Load finished records
+      }
+    });
+
+    /* =========================================
+       HELPER: SECURE FETCH
+       ========================================= */
+    async function secureFetch(endpoint, options = {}) {
+      const headers = {
+        "Content-Type": "application/json",
+        "userid": userId,
+        ...options.headers
+      };
+
+      try {
+        const res = await fetch(`${API}${endpoint}`, { ...options, headers });
+        if (res.status === 401) {
+          showToast("Session expired. Logging out...", "error");
+          setTimeout(logout, 1500);
+          return null;
+        }
+        return res;
+      } catch (err) {
+        showToast("Connection Error", "error");
+        return null;
+      }
+    }
+
+    /* =========================================
+       PROFILE LOGIC
+       ========================================= */
+    async function loadProfile() {
+      const res = await secureFetch("/citizen/profile");
+      if (!res || !res.ok) return;
+
+      const data = await res.json();
+      document.getElementById("usernameInput").value = data.username;
+      document.getElementById("navUsername").textContent = data.username;
+    }
+
+    /* =========================================
+       APP STATUS LOGIC (Pending Requests)
+       ========================================= */
+    async function loadRequests() {
+      const res = await secureFetch("/citizen/my-requests");
+      if (!res || !res.ok) return;
+
+      const requests = await res.json();
+      const tbody = document.querySelector("#requestsTable tbody");
+      tbody.innerHTML = "";
+
+      if (requests.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:15px; color:gray">No active applications.</td></tr>`;
+        return;
+      }
+
+      requests.forEach(req => {
+        let badgeClass = "status-pending";
+        if(req.status === "Approved") badgeClass = "status-approved";
+        if(req.status === "Rejected") badgeClass = "status-rejected";
+
+        const row = `
+          <tr>
+            <td>${req.recordType}</td>
+            <td style="color:var(--text-muted); font-size:0.85rem;">${new Date(req.createdAt).toLocaleDateString()}</td>
+            <td><span class="status-badge ${badgeClass}">${req.status}</span></td>
+          </tr>
+        `;
+        tbody.innerHTML += row;
+      });
+    }
+
+    /* =========================================
+       RECORDS LOGIC (Completed Files)
+       ========================================= */
+    async function loadRecords() {
+      const res = await secureFetch("/citizen/records");
+      if (!res || !res.ok) return;
+
+      const records = await res.json();
+      const tbody = document.querySelector("#recordsTable tbody");
+      tbody.innerHTML = "";
+      document.getElementById("recordCount").innerText = records.length;
+
+      if (records.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:20px; color:var(--text-muted)">No records found.</td></tr>`;
+        return;
+      }
+
+      records.forEach(r => {
+        const row = `
+          <tr>
+            <td style="font-weight:600; color:#e2e8f0;">${r.originalName}</td>
+            <td style="color:var(--text-muted); font-size:0.85rem;">${new Date(r.createdAt).toLocaleDateString()}</td>
+            <td style="text-align:right;">
+              <button class="btn btn-outline" style="padding:6px 12px; font-size:0.8rem;" onclick="downloadPDF('${r._id}')">
+                 🔒 View Secure PDF
+              </button>
+            </td>
+          </tr>
+        `;
+        tbody.innerHTML += row;
+      });
+    }
+
+    /* =========================================
+       SECURE DOWNLOAD LOGIC
+       ========================================= */
+    async function downloadPDF(id) {
+        showToast("Decrypting secure file...", "success");
+
+        // 1. We fetch using headers so Backend accepts us
+        const res = await secureFetch(`/citizen/download/${id}`);
+        
+        if (res && res.ok) {
+            // 2. Turn the response into a Blob (Binary Large Object)
+            const blob = await res.blob();
+            
+            // 3. Create a temporary URL for the browser
+            const url = window.URL.createObjectURL(blob);
+            
+            // 4. Open it
+            window.open(url, "_blank");
+        } else {
+            showToast("Failed to download file.", "error");
+        }
+    }
+
+    /* =========================================
+       SUBMIT NEW REQUEST
+       ========================================= */
+    async function submitDetailedRequest() {
+      const type = document.getElementById("reqType").value;
+      const mode = document.getElementById("reqMode").value;
+      const name = document.getElementById("reqName").value.trim();
+      const dob = document.getElementById("reqDob").value;
+      const details = document.getElementById("reqDetails").value.trim();
+
+      if(!name || !dob) return showToast("Name and Date of Birth are required", "error");
+
+      const res = await secureFetch("/citizen/request", {
+        method: "POST",
+        body: JSON.stringify({ 
+          recordType: type,
+          mode: mode,
+          recordName: name,
+          dob: dob,
+          details: details
+        })
+      });
+
+      if (res && res.ok) {
+        showToast("Application Submitted Successfully", "success");
+        // Clear form
+        document.getElementById("reqName").value = "";
+        document.getElementById("reqDetails").value = "";
+        
+        // Refresh Lists
+        loadRequests();
+      } else {
+        showToast("Submission Failed", "error");
+      }
+    }
+
+    /* =========================================
+       UTILITIES
+       ========================================= */
+    function logout() {
+      localStorage.clear();
+      window.location.href = "../login.html";
+    }
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+      toast.innerHTML = type === "success" ? `✅ ${message}` : `⚠️ ${message}`;
+      
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(20px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+  </script>
+
+</body>
+</html>
