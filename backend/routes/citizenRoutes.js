@@ -1,4 +1,4 @@
-// base64 parsing filters
+// validations on citizen route payload
 const express = require("express");
 const router = express.Router();
 const fs = require("fs");
