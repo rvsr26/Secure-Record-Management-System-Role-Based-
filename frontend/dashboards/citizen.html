@@ -4,5 +4,6 @@
 <body>
   <h1>Citizen Dashboard</h1>
   <table><thead><tr><th>Request ID</th><th>Status</th></tr></thead><tbody id="req-table"></tbody></table>
+  <script>fetch('/citizen/requests').then(r=>r.json()).then(d=>{})</script>
 </body>
 </html>
