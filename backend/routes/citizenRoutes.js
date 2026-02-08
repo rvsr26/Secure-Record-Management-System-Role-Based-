@@ -1,4 +1,4 @@
-// Created certificate download routes
+// Secure certificate download routes with RBAC verification
 const express = require("express");
 const router = express.Router();
 const fs = require("fs");
