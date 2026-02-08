@@ -1,4 +1,4 @@
 exports.generateRecordPdf = async (recordData) => {
-  // Adding page elements layout
-  console.log("Generating record pdf layout structure");
+  // Map dynamic citizen details into pdf template
+  console.log("Map dynamic citizen details into pdf template: " + recordData.name);
 };
