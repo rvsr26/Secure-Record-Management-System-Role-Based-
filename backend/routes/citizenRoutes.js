@@ -1,4 +1,4 @@
-// validations on citizen route payload
+// Created certificate download routes
 const express = require("express");
 const router = express.Router();
 const fs = require("fs");
