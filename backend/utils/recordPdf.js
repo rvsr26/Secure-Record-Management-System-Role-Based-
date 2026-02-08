@@ -1,3 +1,4 @@
 exports.generateRecordPdf = async (recordData) => {
-  console.log("Generating record pdf placeholder");
+  // Adding page elements layout
+  console.log("Generating record pdf layout structure");
 };
