@@ -1,4 +1,3 @@
-// Updated client redirect logic to handle signup to mfa navigation
 // frontend/js/signup.js
 // Handles user registration + MFA setup (QR generation)
 

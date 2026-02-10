@@ -1,4 +1,3 @@
-// Handled token expiry timeout in client js
 // frontend/js/login.js
 // Handles username + password login (Single-Factor Authentication)
 

@@ -1,4 +1,3 @@
-// RBAC: Standardized 403 authorization formats
 const mongoose = require("mongoose");
 const User = require("../models/User");
 const AuditLog = require("../models/AuditLog");
