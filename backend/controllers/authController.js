@@ -1,4 +1,3 @@
-// Auth controller email triggers setup
 const User = require("../models/User");
 const AuditLog = require("../models/AuditLog");
 const bcrypt = require("bcryptjs");
