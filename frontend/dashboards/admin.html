@@ -1,5 +1,726 @@
 <!DOCTYPE html>
-<html>
-<head><title>Admin Dashboard</title></head>
-<body><h1>Admin Console</h1></body>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Command Center | Secure System</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* =========================
+     CORE THEME & VARIABLES
+  ========================= */
+  :root {
+    --bg-dark: #0f172a;
+    --card-bg: rgba(30, 41, 59, 0.7);
+    --card-border: rgba(255, 255, 255, 0.1);
+    --primary: #6366f1; /* Indigo */
+    --primary-hover: #4f46e5;
+    --danger: #ef4444;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+  body {
+    background: radial-gradient(circle at top right, #1e1b4b, #0f172a);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  /* =========================
+     NAVBAR
+  ========================= */
+  .navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 2rem;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--card-border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #818cf8, #c084fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .user-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .user-badge {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    border: 1px solid var(--card-border);
+  }
+
+  /* =========================
+     LAYOUT GRID
+  ========================= */
+  .container {
+    max-width: 1400px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+  }
+
+  /* Stats Row */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stat-value { font-size: 2rem; font-weight: 700; color: var(--text-main); }
+  .stat-label { color: var(--text-muted); font-size: 0.9rem; margin-top: 5px; }
+
+  /* Main Dashboard Grid */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr; /* User management gets more space */
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 1024px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+  }
+
+  /* =========================
+     CARDS
+  ========================= */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: blur(10px);
+    margin-bottom: 1.5rem;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    padding-bottom: 1rem;
+  }
+
+  .card h2 { font-size: 1.25rem; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+
+  /* =========================
+     TABLES
+  ========================= */
+  .table-container {
+    overflow-x: auto;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+  
+  th {
+    text-align: left;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 12px;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  td {
+    padding: 14px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    font-size: 0.9rem;
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* =========================
+     STATUS BADGES
+  ========================= */
+  .badge {
+    padding: 4px 10px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .status-active { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+  .status-disabled { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+  /* =========================
+     BUTTONS & INPUTS
+  ========================= */
+  .btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-sm { padding: 6px 12px; font-size: 0.75rem; }
+
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-hover); }
+
+  .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+  .btn-danger:hover { background: rgba(239, 68, 68, 0.3); }
+
+  .btn-warning { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); }
+  .btn-warning:hover { background: rgba(245, 158, 11, 0.3); }
+
+  .btn-outline { background: transparent; border: 1px solid var(--card-border); color: var(--text-muted); }
+  .btn-outline:hover { border-color: var(--text-main); color: var(--text-main); }
+
+  input, select {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--card-border);
+    color: var(--text-main);
+    padding: 10px 14px;
+    border-radius: 8px;
+    width: 100%;
+    outline: none;
+  }
+  input:focus, select:focus { border-color: var(--primary); }
+
+  .action-row { display: flex; gap: 10px; margin-bottom: 1rem; }
+  
+  /* =========================
+     AUDIT LOGS LIST
+  ========================= */
+  .audit-list {
+    list-style: none;
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 5px;
+  }
+  
+  /* Scrollbar Styling */
+  .audit-list::-webkit-scrollbar { width: 6px; }
+  .audit-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+
+  .audit-item {
+    padding: 12px;
+    border-left: 3px solid var(--card-border);
+    background: rgba(255,255,255,0.02);
+    margin-bottom: 8px;
+    border-radius: 0 6px 6px 0;
+    transition: all 0.2s;
+  }
+  
+  .audit-item:hover { border-left-color: var(--primary); background: rgba(255,255,255,0.04); }
+  .audit-action { font-weight: 600; color: #e2e8f0; font-size: 0.85rem; }
+  .audit-meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; display: flex; justify-content: space-between; }
+
+  /* =========================
+     TOAST NOTIFICATIONS
+  ========================= */
+  #toast-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+  }
+
+  .toast {
+    background: rgba(30, 41, 59, 0.95);
+    border: 1px solid var(--card-border);
+    color: white;
+    padding: 12px 20px;
+    margin-top: 10px;
+    border-radius: 8px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: slideIn 0.3s ease-out;
+  }
+
+  .toast.success { border-left: 4px solid var(--success); }
+  .toast.error { border-left: 4px solid var(--danger); }
+
+  @keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo">
+    <span>🛡️</span> Admin Console
+  </div>
+  <div class="user-info">
+    <span class="user-badge" id="adminName">Admin</span>
+    <button class="btn btn-danger btn-sm" onclick="logout()">Log Out</button>
+  </div>
+</nav>
+
+<div class="container">
+  
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-value" id="statUsers">0</span>
+      <span class="stat-label">Total Users</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value" id="statRecords">0</span>
+      <span class="stat-label">Uploaded Records</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value" id="statLogs">0</span>
+      <span class="stat-label">System Events (24h)</span>
+    </div>
+    <div class="stat-card" style="border-color: rgba(245, 158, 11, 0.3);">
+      <span class="stat-value" id="statWarnings">0</span>
+      <span class="stat-label">Security Alerts</span>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    
+    <div class="main-column">
+      
+      <div class="card">
+        <div class="card-header">
+          <h2>👥 User Management</h2>
+          <button class="btn btn-outline btn-sm" onclick="loadUsers()">🔄 Refresh</button>
+        </div>
+
+        <div class="table-container">
+          <table id="usersTable">
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Account Status</th>
+                <th style="text-align: right;">Controls</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="4" style="text-align:center;">Loading users...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>📂 Global Records Repository</h2>
+        </div>
+        
+        <div class="action-row">
+          <input id="recordFilter" placeholder="Search records by username..." style="max-width: 300px;">
+          <button class="btn btn-primary" onclick="loadRecords()">Search</button>
+        </div>
+
+        <div class="table-container">
+          <table id="recordsTable">
+            <thead>
+              <tr>
+                <th>Citizen Owner</th>
+                <th>Record Type</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="side-column">
+      
+      <div class="card">
+        <div class="card-header">
+          <h2>🛂 Role & Permissions</h2>
+        </div>
+        
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+          <div>
+            <label style="color:var(--text-muted); font-size:0.8rem; margin-bottom:5px; display:block;">Target Username</label>
+            <input id="roleUser" placeholder="e.g. citizen_doe">
+          </div>
+          
+          <div>
+            <label style="color:var(--text-muted); font-size:0.8rem; margin-bottom:5px; display:block;">Assign New Role</label>
+            <select id="roleSelect">
+              <option value="Citizen">Citizen (Read Only)</option>
+              <option value="Registrar">Registrar (Editor)</option>
+              <option value="Admin">Admin (Superuser)</option>
+            </select>
+          </div>
+
+          <button class="btn btn-primary" onclick="assignRole()">Update Permissions</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>📜 Security Audit Log</h2>
+        </div>
+        
+        <div class="action-row">
+          <input id="auditFilter" placeholder="Filter user..." style="font-size: 0.85rem;">
+          <button class="btn btn-outline btn-sm" onclick="loadAuditLogs()">Filter</button>
+        </div>
+
+        <ul class="audit-list" id="auditList">
+          </ul>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer style="text-align: center; color: var(--text-muted); font-size: 0.8rem; padding: 20px;">
+  SECURE SYSTEM v2.0 &bull; Authorized Personnel Only
+</footer>
+
+<div id="toast-container"></div>
+
+<script>
+  const API = "http://localhost:5000";
+  const userId = localStorage.getItem("userId");
+  
+  // Initialize
+  document.addEventListener("DOMContentLoaded", () => {
+    // 1. Check Auth
+    const role = localStorage.getItem("role");
+    if (role !== "Admin" || !userId) {
+      window.location.href = "../login.html";
+      return;
+    }
+    
+    // 2. Set Header
+    document.getElementById("adminName").textContent = `Admin: ${localStorage.getItem("username") || "User"}`;
+
+    // 3. Load Initial Data
+    loadUsers();
+    loadAuditLogs();
+    loadRecords();
+  });
+
+  /* ============================
+     HELPER: AUTH FETCH
+     Handles Headers & 401s centrally
+  ============================ */
+  async function authFetch(endpoint, options = {}) {
+    // Merge headers
+    const headers = {
+      "Content-Type": "application/json",
+      "userid": userId, // RBAC Middleware requirement
+      ...options.headers
+    };
+
+    try {
+      const res = await fetch(`${API}${endpoint}`, { ...options, headers });
+      
+      if (res.status === 401 || res.status === 403) {
+        showToast("Session expired or unauthorized", "error");
+        setTimeout(logout, 2000);
+        return null;
+      }
+      
+      return res;
+    } catch (err) {
+      showToast("Network Error: Is backend running?", "error");
+      return null;
+    }
+  }
+
+  /* ============================
+     USER MANAGEMENT
+  ============================ */
+  async function loadUsers() {
+    const res = await authFetch("/admin/users");
+    if (!res || !res.ok) return;
+
+    const users = await res.json();
+    const tbody = document.querySelector("#usersTable tbody");
+    tbody.innerHTML = "";
+
+    // Stats Calculation
+    document.getElementById("statUsers").innerText = users.length;
+    let warnings = 0;
+
+    users.forEach(u => {
+      if(u.disabled) warnings++;
+      
+      const row = `
+        <tr>
+          <td>
+            <div style="font-weight:600;">${u.username}</div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">ID: ...${u._id.slice(-6)}</div>
+          </td>
+          <td><span class="badge" style="background:#334155; color:#cbd5e1">${u.role}</span></td>
+          
+          <td>
+            <span class="badge ${u.disabled ? 'status-disabled' : 'status-active'}">
+              ${u.disabled ? 'Disabled' : 'Active'}
+            </span>
+          </td>
+          <td style="text-align: right; white-space:nowrap;">
+            <button class="btn btn-warning btn-sm" onclick="resetMFA('${u.username}')" title="Reset MFA">
+              🔑
+            </button>
+            <button class="btn ${u.disabled ? 'btn-primary' : 'btn-outline'} btn-sm" 
+              onclick="toggleUser('${u.username}', ${u.disabled})">
+              ${u.disabled ? 'Enable' : 'Disable'}
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="deleteUser('${u.username}')">
+              🗑️
+            </button>
+          </td>
+        </tr>
+      `;
+      tbody.innerHTML += row;
+    });
+    
+    document.getElementById("statWarnings").innerText = warnings;
+  }
+  /* TOGGLE STATUS */
+  async function toggleUser(username, isDisabled) {
+    const res = await authFetch("/admin/toggle-user", {
+      method: "POST",
+      body: JSON.stringify({ username, disabled: !isDisabled })
+    });
+
+    if (res && res.ok) {
+      showToast(`User ${isDisabled ? 'Enabled' : 'Disabled'} Successfully`, "success");
+      loadUsers();
+      loadAuditLogs(); // Refresh logs to see the action
+    } else {
+      showToast("Action Failed", "error");
+    }
+  }
+
+  /* RESET MFA */
+  async function resetMFA(username) {
+    if(!confirm(`Reset MFA for ${username}? They will need to scan a new QR code.`)) return;
+
+    const res = await authFetch("/admin/reset-mfa", {
+      method: "POST",
+      body: JSON.stringify({ username })
+    });
+
+    if (res && res.ok) {
+      showToast("MFA Reset Successfully", "success");
+      loadAuditLogs();
+    } else {
+      showToast("MFA Reset Failed", "error");
+    }
+  }
+
+  /* DELETE USER */
+  async function deleteUser(username) {
+    if (!confirm(`Permanently delete ${username}? This cannot be undone.`)) return;
+
+    const res = await authFetch("/admin/delete-user", {
+      method: "POST",
+      body: JSON.stringify({ username })
+    });
+
+    if (res && res.ok) {
+      showToast("User Deleted", "success");
+      loadUsers();
+    }
+  }
+
+  /* ASSIGN ROLE */
+  async function assignRole() {
+    const username = document.getElementById("roleUser").value.trim();
+    const newRole = document.getElementById("roleSelect").value;
+    
+    if(!username) return showToast("Please enter a username", "error");
+
+    const res = await authFetch("/admin/assign-role", {
+      method: "POST",
+      body: JSON.stringify({ username, role: newRole })
+    });
+
+    if (res && res.ok) {
+      showToast(`Role updated to ${newRole}`, "success");
+      loadUsers();
+      document.getElementById("roleUser").value = ""; // Clear input
+    } else {
+      showToast("Role Update Failed", "error");
+    }
+  }
+
+  /* ============================
+     AUDIT LOGS
+  ============================ */
+ /* ============================
+     AUDIT LOGS (FIXED DATE)
+  ============================ */
+  async function loadAuditLogs() {
+    const filter = document.getElementById("auditFilter").value.trim();
+    const endpoint = filter ? `/admin/audit?user=${filter}` : `/admin/audit`;
+    
+    const res = await authFetch(endpoint);
+    if (!res || !res.ok) return;
+
+    const logs = await res.json();
+    const list = document.getElementById("auditList");
+    list.innerHTML = "";
+    
+    document.getElementById("statLogs").innerText = logs.length;
+
+    if (logs.length === 0) {
+        list.innerHTML = "<li style='padding:10px; color:gray'>No logs found</li>";
+        return;
+    }
+
+    logs.forEach(l => {
+      // Color code actions
+      let color = "#e2e8f0";
+      if(l.action && l.action.includes("DELETE")) color = "#fca5a5"; // Red
+      if(l.action && l.action.includes("UPDATE")) color = "#fcd34d"; // Yellow
+      if(l.action && l.action.includes("SUCCESS")) color = "#86efac"; // Green
+
+      // 🛠️ FIX: Check for 'timestamp' OR 'createdAt'
+      const rawDate = l.timestamp || l.createdAt || new Date();
+      
+      // Format to show Date AND Time (e.g., 1/29/2026, 4:50 PM)
+      const dateString = new Date(rawDate).toLocaleString();
+
+      const item = `
+        <li class="audit-item">
+          <div class="audit-action" style="color:${color}">${l.action || "Unknown Action"}</div>
+          <div class="audit-meta">
+            <span>👤 ${l.username || "System"}</span>
+            <span>${dateString}</span> </div>
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">
+            ${l.details || "No details provided"}
+          </div>
+        </li>
+      `;
+      list.innerHTML += item;
+    });
+  }
+  /* ============================
+     RECORDS VIEWER
+  ============================ */
+ /* ============================
+     RECORDS VIEWER (FIXED)
+     Matches new Encryption Schema
+  ============================ */
+  async function loadRecords() {
+    const filter = document.getElementById("recordFilter").value.trim();
+    const endpoint = filter ? `/admin/records/${filter}` : `/admin/records`;
+
+    const res = await authFetch(endpoint);
+    if (!res || !res.ok) return;
+
+    const records = await res.json();
+    const tbody = document.querySelector("#recordsTable tbody");
+    tbody.innerHTML = "";
+    
+    document.getElementById("statRecords").innerText = records.length;
+
+    if (records.length === 0) {
+      tbody.innerHTML = "<tr><td colspan='5' style='text-align:center'>No records found</td></tr>";
+      return;
+    }
+
+    records.forEach(r => {
+      // 1. Handle Populated User (Check if userId is an object or string)
+      const ownerName = r.userId && r.userId.username ? r.userId.username : "Unknown/Deleted";
+
+      // 2. Handle File Link (New Schema uses 'filename', not 'filePath')
+      // Note: This points to the ENCRYPTED file. Perfect for proving security to examiners.
+      const fileLink = r.filename 
+        ? `<a href="${API}/uploads/records/${r.filename}" target="_blank" class="btn btn-primary btn-sm" style="text-decoration:none">🔒 Encrypted Blob</a>`
+        : '<span style="color:gray">No File</span>';
+
+      const row = `
+        <tr>
+          <td>
+            <div style="font-weight:600;">${ownerName}</div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">${r.originalName || "Untitled"}</div>
+          </td>
+          <td><span class="badge" style="background:rgba(99, 102, 241, 0.2); color:#a5b4fc">${r.type}</span></td>
+          <td>
+             <span class="badge" style="background:${r.status === 'Verified' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(245, 158, 11, 0.2)'}; color:${r.status === 'Verified' ? '#34d399' : '#fcd34d'}">
+               ${r.status}
+             </span>
+          </td>
+          <td style="color:var(--text-muted)">${new Date(r.createdAt).toLocaleDateString()}</td>
+          <td>${fileLink}</td>
+        </tr>
+      `;
+      tbody.innerHTML += row;
+    });
+  }
+  /* ============================
+     UTILITIES
+  ============================ */
+  function logout() {
+    localStorage.clear();
+    window.location.href = "../login.html";
+  }
+
+  function showToast(message, type = "success") {
+    const container = document.getElementById("toast-container");
+    const toast = document.createElement("div");
+    toast.className = `toast ${type}`;
+    toast.innerHTML = type === "success" ? `✅ ${message}` : `⚠️ ${message}`;
+    
+    container.appendChild(toast);
+
+    // Auto remove
+    setTimeout(() => {
+      toast.style.opacity = "0";
+      toast.style.transform = "translateY(20px)";
+      setTimeout(() => toast.remove(), 300);
+    }, 3000);
+  }
+
+</script>
+</body>
 </html>
