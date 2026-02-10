@@ -1,3 +1,152 @@
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: sans-serif; background-color: #f4f6f9; color: #333; }
-.dashboard-container { display: flex; min-height: 100vh; }
+/* ===== GLOBAL STYLES ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #f3f4f6;
+  color: #111827;
+}
+
+/* ===== COMMON CONTAINER ===== */
+.container {
+  padding: 20px;
+}
+
+/* ===== HEADERS ===== */
+header {
+  padding: 15px 20px;
+  text-align: center;
+  color: white;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+header p {
+  margin: 5px 0 0;
+  font-size: 14px;
+}
+
+/* Role-based header colors */
+.header-admin {
+  background-color: #1f2937;
+}
+
+.header-registrar {
+  background-color: #7c2d12;
+}
+
+.header-citizen {
+  background-color: #047857;
+}
+
+/* ===== AUTH BOXES (LOGIN / SIGNUP / OTP) ===== */
+.auth-box {
+  background: white;
+  padding: 25px;
+  border-radius: 6px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  width: 320px;
+  margin: auto;
+  margin-top: 80px;
+}
+
+.auth-box h2 {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+/* ===== INPUTS ===== */
+input, select {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+/* ===== BUTTONS ===== */
+button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 4px;
+  font-size: 15px;
+  cursor: pointer;
+  background-color: #2563eb;
+  color: white;
+}
+
+button:hover {
+  background-color: #1d4ed8;
+}
+
+/* Danger button (logout, delete, reject) */
+button.danger {
+  background-color: #dc2626;
+}
+
+button.danger:hover {
+  background-color: #b91c1c;
+}
+
+/* ===== DASHBOARD CARDS ===== */
+.card {
+  background: white;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.card h2 {
+  margin-top: 0;
+}
+
+/* ===== QR CODE BOX ===== */
+.qr-box {
+  margin-top: 15px;
+  text-align: center;
+  display: none;
+}
+
+.qr-box img {
+  width: 180px;
+  margin-top: 10px;
+}
+
+/* ===== OTP INPUT ===== */
+.otp-input {
+  text-align: center;
+  letter-spacing: 4px;
+  font-size: 18px;
+}
+
+/* ===== FOOTER ===== */
+footer {
+  text-align: center;
+  padding: 10px;
+  background: #e5e7eb;
+  font-size: 14px;
+  margin-top: 30px;
+}
+
+/* ===== NOTES / INFO TEXT ===== */
+.note {
+  font-size: 13px;
+  color: #6b7280;
+  text-align: center;
+  margin-top: 10px;
+}
