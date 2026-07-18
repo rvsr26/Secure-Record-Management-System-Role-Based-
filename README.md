@@ -127,10 +127,3 @@ Server runs on: http://localhost:5000
 | MFA | routes/mfaRoutes.js |
 | Hashing | registrarRoutes.js |
 | Encoding | citizenRoutes.js |
-
----
-
-## 📜 License
-
-This project is developed strictly for **educational purposes**  
-as part of the **Cyber Security Laboratory Evaluation**.
