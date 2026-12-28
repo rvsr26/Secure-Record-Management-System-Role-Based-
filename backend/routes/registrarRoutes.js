@@ -147,7 +147,7 @@ router.post("/approve", rbac(["Registrar"]), async (req, res) => {
     }
 
     const pdfBytes = await pdfDoc.save();
-    const { iv, content } = encryptBuffer(Buffer.from(pdfBytes));
+    const { algorithm, iv, authTag, content } = encryptBuffer(Buffer.from(pdfBytes));
 
     // 6. SAVE ENCRYPTED FILE TO DISK
     const filename = `CERT-${Date.now()}-${request._id}.enc`;
@@ -163,7 +163,9 @@ router.post("/approve", rbac(["Registrar"]), async (req, res) => {
       filename: filename,
       originalName: `${safeType.replace(/\s/g, '_')}_${request.username}.pdf`,
       mimeType: "application/pdf",
-      encryptionIV: iv,       // 🔑 Needed for decryption
+      encryptionAlgorithm: algorithm,
+      encryptionIV: iv,
+      encryptionAuthTag: authTag,
       fileHash: digitalSignature, 
       status: "Verified"
     });
@@ -236,7 +238,7 @@ router.post("/upload-record", rbac(["Registrar"]), upload.single("file"), async 
     const fileHash = generateFileHash(req.file.buffer);
 
     // 2. Encryption
-    const { iv, content } = encryptBuffer(req.file.buffer);
+    const { algorithm, iv, authTag, content } = encryptBuffer(req.file.buffer);
 
     // 3. Save Encrypted Blob
     const filename = `UPLOAD-${Date.now()}.enc`;
@@ -252,7 +254,9 @@ router.post("/upload-record", rbac(["Registrar"]), upload.single("file"), async 
       filename: filename,
       originalName: req.file.originalname,
       mimeType: req.file.mimetype,
+      encryptionAlgorithm: algorithm,
       encryptionIV: iv,
+      encryptionAuthTag: authTag,
       fileHash: fileHash,
       status: "Verified"
     });

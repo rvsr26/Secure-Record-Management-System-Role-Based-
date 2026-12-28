@@ -33,11 +33,21 @@ mongoose
 /* =========================================================
    2. GLOBAL MIDDLEWARE
    ========================================================= */
-// CORS: Allow frontend access
+// Restrict browser access to explicitly configured frontend origins.
+const allowedOrigins = (process.env.CORS_ORIGINS ||
+  "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 app.use(cors({
-    origin: "*", // ⚠️ In production, replace with "http://localhost:3000"
-    methods: ["GET", "POST", "PUT", "DELETE"],
-    allowedHeaders: ["Content-Type", "userid", "Authorization"]
+  origin(origin, callback) {
+    // Non-browser clients do not send an Origin header.
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error("Origin not allowed"));
+  },
+  methods: ["GET", "POST", "PUT", "DELETE"],
+  allowedHeaders: ["Content-Type", "Authorization"],
 }));
 
 // Body Parsers (for JSON and Form Data)
@@ -55,8 +65,8 @@ if (!fs.existsSync(uploadDir)) {
   console.log("📂 Created upload directory: /uploads/records");
 }
 
-// Serve uploaded files publicly (e.g., http://localhost:5000/uploads/...)
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+// Do not expose the uploads directory as a public static route.
+ // Record downloads are served only by the authenticated ownership-checked route.
 
 /* =========================================================
    4. ROUTES
@@ -93,9 +103,8 @@ app.use((req, res) => {
 // Global Error Handler (Catches all crashes)
 app.use((err, req, res, next) => {
   console.error("🔥 Server Error:", err);
-  res.status(500).json({ 
-    message: "Internal Server Error", 
-    error: err.message || "Unknown Error" 
+  res.status(500).json({
+    message: "Internal Server Error"
   });
 });
 

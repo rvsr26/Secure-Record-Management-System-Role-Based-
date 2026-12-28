@@ -51,9 +51,20 @@ const recordSchema = new mongoose.Schema(
 
     /* ================= SECURITY FIELDS (CRITICAL) ================= */
     // 🔑 AES-256 Initialization Vector (Needed to decrypt)
-    encryptionIV: { 
-      type: String, 
-      required: true 
+    encryptionAlgorithm: {
+      type: String,
+      enum: ["aes-256-gcm", "aes-256-cbc"],
+      // Existing records without this field are treated as legacy AES-CBC.
+    },
+
+    encryptionIV: {
+      type: String,
+      required: true
+    },
+
+    encryptionAuthTag: {
+      type: String,
+      // Required for new AES-GCM records; absent only on legacy AES-CBC records.
     },
 
     // 📜 Digital Signature (SHA-256 Hash of original data)
