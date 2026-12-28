@@ -126,7 +126,7 @@ router.get("/download/:id", rbac(["Citizen"]), async (req, res) => {
     // 3. Decrypt (AES-256)
     
     // We use the IV stored in the DB record to unlock the file
-    const decryptedBuffer = decryptBuffer(encryptedBuffer, record.encryptionIV);
+    const decryptedBuffer = decryptBuffer(encryptedBuffer, record.encryptionIV, record.encryptionAuthTag, record.encryptionAlgorithm);
 
     // 4. Audit Log
     await AuditLog.create({
