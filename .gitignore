@@ -29,3 +29,20 @@ Thumbs.db
 # ------------------------------------
 .vscode/
 .idea/
+
+# Environment examples are safe to commit; real env files are not.
+.env.*
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Cloud service-account private keys
+*firebase-adminsdk*.json
+*service-account*.json
+
+# Local database and runtime artifacts
+*.db
+*.sqlite
+*.sqlite3
+backend/uploads/
+**/uploads/
