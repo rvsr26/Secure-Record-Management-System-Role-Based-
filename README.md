@@ -5,7 +5,7 @@ A secure, role-based web application designed for managing sensitive citizen rec
 This system demonstrates **core cybersecurity concepts** including:
 
 - Role-Based Access Control (RBAC)
-- AES-256 Encryption
+- Authenticated AES-256-GCM encryption for new files, with an explicit legacy AES-256-CBC read path
 - Multi-Factor Authentication (MFA)
 - Digital Integrity Hashing
 
@@ -44,12 +44,13 @@ To design and implement a real-world application that integrates:
 RBAC is enforced using Express middleware.
 
 ### 3️⃣ Encryption (Confidentiality)
-- AES-256-CBC encryption for files at rest
-- Secure in-memory decryption during download
+- New uploads use AES-256-GCM with a per-file random nonce and stored authentication tag.
+- Existing AES-256-CBC records remain readable only when the original legacy key is explicitly configured.
+- Encryption keys are supplied through environment variables and are never hard-coded.
+- Files are downloaded through an authenticated, ownership-checked endpoint; the uploads directory is not served publicly.
 
 ### 4️⃣ Integrity (Hashing)
-- SHA-256 hash generated per certificate
-- Hash printed on PDF for tamper detection
+- SHA-256 checksum generated for each certificate and printed on the PDF. This is an unkeyed checksum, not a digital signature or proof of authenticity.
 
 ### 5️⃣ Encoding
 - Base64 encoding for sensitive request data
@@ -90,6 +91,17 @@ cd backend
 npm install
 ```
 
+### Configure encryption keys
+
+Generate independent 32-byte keys and store them in your local environment or secret manager:
+
+```bash
+openssl rand -base64 32  # FILE_ENCRYPTION_KEY
+openssl rand -base64 32  # FILE_INTEGRITY_HMAC_KEY
+```
+
+Set both values in `backend/.env` (see `backend/.env.example`). For records created before the AES-GCM migration, set `LEGACY_FILE_SECRET` to the exact original 32-byte legacy key until those records have been re-encrypted. Never commit `.env` files.
+
 ### Run Server
 ```bash
 npm start
@@ -117,6 +129,16 @@ Server runs on: http://localhost:5000
 - View audit logs
 
 ---
+
+## 🧪 Cryptography Tests
+
+Run the built-in Node.js tests from `backend/`:
+
+```bash
+npm test
+```
+
+The tests cover AES-GCM round trips, tamper detection, and the legacy CBC read path.
 
 ## 🔍 Security Audit Mapping
 
